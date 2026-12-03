@@ -4,12 +4,12 @@ import com.example.community_api.domain.auth.dto.SignupRequest;
 import com.example.community_api.domain.user.dto.UserResponse;
 import com.example.community_api.domain.user.entity.User;
 import com.example.community_api.domain.user.repository.UserRepository;
+import com.example.community_api.global.exception.BusinessException;
+import com.example.community_api.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
 
@@ -31,29 +31,18 @@ public class AuthService {
                 .strip();
 
         if (nickname.length() < 2) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "닉네임은 2자 이상이어야 합니다."
-            );
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
 
         if (userRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "이미 사용 중인 이메일입니다."
-            );
+            throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
         }
 
         if (userRepository.existsByNickname(nickname)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "이미 사용 중인 닉네임입니다."
-            );
+            throw new BusinessException(ErrorCode.DUPLICATE_NICKNAME);
         }
 
-        String encodedPassword = passwordEncoder.encode(
-                request.password()
-        );
+        String encodedPassword = passwordEncoder.encode(request.password());
 
         User user = User.create(
                 email,
