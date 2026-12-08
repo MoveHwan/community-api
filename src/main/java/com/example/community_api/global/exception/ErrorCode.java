@@ -22,6 +22,12 @@ public enum ErrorCode {
             "요청 값이 올바르지 않습니다."
     ),
 
+    AUTHENTICATION_FAILED(
+            HttpStatus.UNAUTHORIZED,
+            "AUTHENTICATION_FAILED",
+            "이메일 또는 비밀번호가 올바르지 않습니다."
+    ),
+
     DATA_CONFLICT(
             HttpStatus.CONFLICT,
             "DATA_CONFLICT",
