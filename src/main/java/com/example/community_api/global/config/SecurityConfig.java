@@ -31,9 +31,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
-    ) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -54,17 +52,17 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-
-                        .dispatcherTypeMatchers(
-                                DispatcherType.ERROR
-                        ).permitAll()
-
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/signup",
                                 "/api/v1/auth/login"
                         ).permitAll()
-
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/posts",
+                                "/api/v1/posts/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
 

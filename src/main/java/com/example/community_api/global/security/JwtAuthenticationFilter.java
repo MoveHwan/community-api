@@ -60,8 +60,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Long userId = jwtProvider.getUserId(token);
 
             // 6. DB에서 사용자 조회
-            User user = userRepository.findById(userId)
-                    .orElse(null);
+            User user = userRepository.findById(userId).orElse(null);
 
             // 사용자가 없거나 활성 상태가 아니면 인증하지 않음
             if (user == null || user.getStatus() != UserStatus.ACTIVE) {

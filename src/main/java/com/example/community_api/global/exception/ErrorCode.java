@@ -38,7 +38,26 @@ public enum ErrorCode {
             HttpStatus.INTERNAL_SERVER_ERROR,
             "INTERNAL_SERVER_ERROR",
             "서버 내부 오류가 발생했습니다."
-    );
+    ),
+
+    POST_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+    "POST_NOT_FOUND",
+            "게시글을 찾을 수 없습니다."
+    ),
+
+    FORBIDDEN(
+            HttpStatus.FORBIDDEN,
+            "FORBIDDEN",
+            "해당 작업을 수행할 권한이 없습니다."
+    ),
+
+    COMMENT_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "COMMENT_NOT_FOUND",
+            "댓글을 찾을 수 없습니다."
+    ),;
+
 
     private final HttpStatus status;
     private final String code;
