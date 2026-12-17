@@ -1,0 +1,16 @@
+package com.example.community_api.domain.post.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record PostUpdateRequest(
+
+        @NotBlank(message = "게시글 제목은 필수 입력값입니다.")
+        @Size(max = 100, message = "게시글 제목은 100자 이하여야 합니다.")
+        String title,
+
+        @NotBlank(message = "게시글 내용은 필수 입력값입니다.")
+        String content
+
+) {
+}
