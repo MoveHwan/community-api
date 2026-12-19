@@ -53,11 +53,22 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        // Swagger
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // 회원가입 및 로그인
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/signup",
                                 "/api/v1/auth/login"
                         ).permitAll()
+
+                        // 게시글 조회
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/posts",
