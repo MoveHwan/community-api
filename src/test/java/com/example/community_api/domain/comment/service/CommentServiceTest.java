@@ -11,6 +11,7 @@ import com.example.community_api.domain.post.repository.PostRepository;
 import com.example.community_api.domain.user.entity.User;
 import com.example.community_api.global.exception.BusinessException;
 
+import com.example.community_api.global.exception.ErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -93,7 +94,10 @@ class CommentServiceTest {
         // when & then
         assertThatThrownBy(() ->
                 commentService.create(postId, request, author)
-        ).isInstanceOf(BusinessException.class);
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.POST_NOT_FOUND)
+        );
 
         verify(commentRepository, never()).save(any(Comment.class));
     }
@@ -136,7 +140,10 @@ class CommentServiceTest {
         // when & then
         assertThatThrownBy(() ->
                 commentService.findAll(postId, pageable)
-        ).isInstanceOf(BusinessException.class);
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.POST_NOT_FOUND)
+        );
 
         verify(commentRepository, never()).findAllByPostIdWithAuthor(anyLong(), any());
     }
@@ -182,14 +189,25 @@ class CommentServiceTest {
                 post
         );
 
-        when(commentRepository.findByIdWithAuthor(commentId)).thenReturn(Optional.of(comment));
+        when(commentRepository.findByIdWithAuthor(commentId))
+                .thenReturn(Optional.of(comment));
 
-        CommentUpdateRequest request = new CommentUpdateRequest("수정 시도");
+        CommentUpdateRequest request =
+                new CommentUpdateRequest("수정 시도");
 
         // when & then
         assertThatThrownBy(() ->
                 commentService.update(commentId, request, otherUser)
-        ).isInstanceOf(BusinessException.class);
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.FORBIDDEN)
+        );
+
+        // 기존 댓글 내용이 변경되지 않았는지 확인
+        assertThat(comment.getContent()).isEqualTo("원래 댓글");
+
+        // 댓글 수정 과정에서 삭제가 발생하지 않았는지 확인
+        verify(commentRepository, never()).delete(any(Comment.class));
     }
 
     @Test
@@ -233,8 +251,54 @@ class CommentServiceTest {
         // when & then
         assertThatThrownBy(() ->
                 commentService.delete(commentId, otherUser)
-        ).isInstanceOf(BusinessException.class);
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.FORBIDDEN)
+        );
 
+        verify(commentRepository, never()).delete(any(Comment.class));
+    }
+
+    @Test
+    void 존재하지_않는_댓글_수정_실패() {
+        // given
+        Long commentId = 999L;
+
+        when(commentRepository.findByIdWithAuthor(commentId))
+                .thenReturn(Optional.empty());
+
+        CommentUpdateRequest request =
+                new CommentUpdateRequest("수정할 댓글");
+
+        // when & then
+        assertThatThrownBy(() ->
+                commentService.update(commentId, request, author)
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.COMMENT_NOT_FOUND)
+        );
+
+        verify(commentRepository).findByIdWithAuthor(commentId);
+        verify(commentRepository, never()).delete(any(Comment.class));
+    }
+
+    @Test
+    void 존재하지_않는_댓글_삭제_실패() {
+        // given
+        Long commentId = 999L;
+
+        when(commentRepository.findByIdWithAuthor(commentId))
+                .thenReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() ->
+                commentService.delete(commentId, author)
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.COMMENT_NOT_FOUND)
+        );
+
+        verify(commentRepository).findByIdWithAuthor(commentId);
         verify(commentRepository, never()).delete(any(Comment.class));
     }
 }

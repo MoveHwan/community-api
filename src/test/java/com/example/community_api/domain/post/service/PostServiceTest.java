@@ -9,6 +9,7 @@ import com.example.community_api.domain.post.repository.PostRepository;
 import com.example.community_api.domain.user.entity.User;
 import com.example.community_api.global.exception.BusinessException;
 
+import com.example.community_api.global.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -130,7 +131,10 @@ class PostServiceTest {
 
         // when & then
         assertThatThrownBy(() -> postService.findById(postId))
-                .isInstanceOf(BusinessException.class);
+                .isInstanceOfSatisfying(BusinessException.class, exception ->
+                        assertThat(exception.getErrorCode())
+                                .isEqualTo(ErrorCode.POST_NOT_FOUND)
+                );
     }
 
     @Test
@@ -185,9 +189,15 @@ class PostServiceTest {
         PostUpdateRequest request = new PostUpdateRequest("수정 시도", "수정 시도 내용");
 
         // when & then
-        assertThatThrownBy(() ->
-                postService.update(postId, request, otherUser)
-        ).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> postService.update(postId, request, otherUser)
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.FORBIDDEN)
+        );
+
+        // 기존 게시글 내용이 변경되지 않았는지 확인
+        assertThat(post.getTitle()).isEqualTo("원래 제목");
+        assertThat(post.getContent()).isEqualTo("원래 내용");
     }
 
     @Test
@@ -235,8 +245,56 @@ class PostServiceTest {
         // when & then
         assertThatThrownBy(() ->
                 postService.delete(postId, otherUser)
-        ).isInstanceOf(BusinessException.class);
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.FORBIDDEN)
+        );
 
+        verify(postRepository, never()).delete(any(Post.class));
+    }
+
+    @Test
+    void 존재하지_않는_게시글_수정_실패() {
+        // given
+        Long postId = 999L;
+
+        User author = mock(User.class);
+
+        when(postRepository.findById(postId))
+                .thenReturn(Optional.empty());
+
+        PostUpdateRequest request =
+                new PostUpdateRequest("수정할 제목", "수정할 내용");
+
+        // when & then
+        assertThatThrownBy(() -> postService.update(postId, request, author)
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.POST_NOT_FOUND)
+        );
+
+        verify(postRepository).findById(postId);
+        verify(postRepository, never()).delete(any(Post.class));
+    }
+
+    @Test
+    void 존재하지_않는_게시글_삭제_실패() {
+        // given
+        Long postId = 999L;
+
+        User author = mock(User.class);
+
+        when(postRepository.findById(postId))
+                .thenReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> postService.delete(postId, author)
+        ).isInstanceOfSatisfying(BusinessException.class, exception ->
+                assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.POST_NOT_FOUND)
+        );
+
+        verify(postRepository).findById(postId);
         verify(postRepository, never()).delete(any(Post.class));
     }
 }
