@@ -97,4 +97,40 @@ class JwtProviderTest {
 
         assertThat(actualUserId).isEqualTo(expectedUserId);
     }
+
+    @Test
+    void null_JWT_검증_실패() {
+
+        boolean result = jwtProvider.validateToken(null);
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    void 빈_문자열_JWT_검증_실패() {
+
+        boolean result = jwtProvider.validateToken("");
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    void 잘못된_서명의_JWT_검증_실패() {
+
+        SecretKey anotherSecretKey = Keys.hmacShaKeyFor(
+                "abcdef0123456789abcdef0123456789"
+                        .getBytes(StandardCharsets.UTF_8)
+        );
+
+        String token = Jwts.builder()
+                .subject("1")
+                .issuedAt(new Date())
+                .expiration(Date.from(Instant.now().plusSeconds(60)))
+                .signWith(anotherSecretKey)
+                .compact();
+
+        boolean result = jwtProvider.validateToken(token);
+
+        assertThat(result).isFalse();
+    }
 }
