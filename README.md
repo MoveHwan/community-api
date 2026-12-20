@@ -6,11 +6,15 @@ Spring Boot와 PostgreSQL 기반으로 개발한 커뮤니티 REST API 프로젝
 
 실제 클라우드 환경에 배포하여 API 동작을 검증했으며, Docker를 이용한 컨테이너 기반 배포 환경을 구성했습니다.
 
+<br>
+
 ## 배포 및 API 문서
 
 - **Base URL:** `https://community-api-zdhe.onrender.com/`
 - **Swagger UI:** `https://community-api-zdhe.onrender.com/swagger-ui/index.html`
 - **API 문서:** Swagger UI에서 전체 API 명세 확인 가능
+
+<br>
 
 ## 기술 스택
 
@@ -28,6 +32,8 @@ Spring Boot와 PostgreSQL 기반으로 개발한 커뮤니티 REST API 프로젝
 | Deployment | Docker, Render |
 | Database Hosting | Neon PostgreSQL |
 | Version Control | Git, GitHub |
+
+<br>
 
 ## 주요 기능
 
@@ -66,6 +72,8 @@ Spring Boot와 PostgreSQL 기반으로 개발한 커뮤니티 REST API 프로젝
 - 비즈니스 예외 코드 관리
 - 일관된 오류 응답 구조 제공
 
+<br>
+
 ## API 주요 엔드포인트
 
 | Method | Endpoint | Description | 인증 |
@@ -89,6 +97,8 @@ Spring Boot와 PostgreSQL 기반으로 개발한 커뮤니티 REST API 프로젝
 | DELETE | `/api/v1/comments/{commentId}` | 댓글 삭제 | 필요 |
 
 ※ 세부 요청 파라미터, 응답 DTO, 상태 코드는 Swagger UI를 참고해 주세요.
+
+<br>
 
 ## 프로젝트 구조
 
@@ -134,6 +144,8 @@ src/
     ├── java/
     └── resources/
 ```
+
+<br>
 
 ## 실행 방법
 
@@ -193,6 +205,8 @@ $env:SPRING_PROFILES_ACTIVE = "dev"
 .\gradlew build
 ```
 
+<br>
+
 ## Docker 실행
 
 프로젝트 루트에서 Docker 이미지를 빌드합니다.
@@ -213,6 +227,7 @@ docker run --name community-api `
     -e JWT_SECRET `
     community-api
 ```
+<br>
 
 ## 데이터베이스 관리
 
@@ -220,6 +235,8 @@ docker run --name community-api `
 - Flyway를 통해 데이터베이스 스키마 변경을 관리합니다.
 - Hibernate의 `ddl-auto`는 `validate`로 설정하여 엔티티와 실제 스키마의 일치 여부를 검증합니다.
 - 운영 데이터베이스는 Neon PostgreSQL을 사용합니다.
+
+<br>
 
 ## 배포 환경
 
@@ -232,6 +249,8 @@ docker run --name community-api `
 
 운영 환경에서는 Render 환경 변수를 통해 데이터베이스 접속 정보와 JWT 비밀키를 관리합니다.
 
+<br>
+
 ## 테스트
 
 - 서비스 계층 단위 테스트
@@ -240,6 +259,8 @@ docker run --name community-api `
 - 요청 데이터 유효성 검사 테스트
 - 전체 애플리케이션 컨텍스트 테스트
 - 실제 배포 환경에서 회원가입, 로그인, 인증, 게시글 작성 API 검증
+
+<br>
 
 ## 개발 목적
 
