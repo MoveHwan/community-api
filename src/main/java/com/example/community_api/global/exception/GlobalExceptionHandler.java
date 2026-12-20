@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -56,6 +57,18 @@ public class GlobalExceptionHandler {
         log.warn("데이터 무결성 제약 조건 위반", exception);
 
         ErrorCode errorCode = ErrorCode.DATA_CONFLICT;
+
+        return ResponseEntity
+                .status(errorCode.getStatus())
+                .body(ErrorResponse.of(errorCode));
+    }
+
+    // 권한 부족
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException exception) {
+        log.warn("접근 권한이 없는 요청입니다.", exception);
+
+        ErrorCode errorCode = ErrorCode.FORBIDDEN;
 
         return ResponseEntity
                 .status(errorCode.getStatus())
