@@ -84,6 +84,18 @@ public class UserService {
         return UserResponse.from(user);
     }
 
+    // 회원 탈퇴
+    @Transactional
+    public void withdraw(Long userId) {
+        User user = findUserById(userId);
+
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.DATA_CONFLICT);
+        }
+
+        user.withdraw();
+    }
+
     // 회원 조회
     private User findUserById(Long userId) {
         return userRepository.findById(userId)
