@@ -74,6 +74,46 @@ Spring Boot와 PostgreSQL 기반으로 개발한 커뮤니티 REST API 프로젝
 
 <br>
 
+## 데이터베이스 ERD
+
+```mermaid
+erDiagram
+    users ||--o{ posts : writes
+    users ||--o{ comments : writes
+    posts ||--o{ comments : contains
+
+    users {
+        BIGINT id PK
+        VARCHAR email UK
+        VARCHAR password
+        VARCHAR nickname UK
+        VARCHAR role
+        VARCHAR status
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    posts {
+        BIGINT id PK
+        VARCHAR title
+        TEXT content
+        BIGINT user_id FK
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    comments {
+        BIGINT id PK
+        TEXT content
+        BIGINT user_id FK
+        BIGINT post_id FK
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+```
+
+<br>
+
 ## API 주요 엔드포인트
 
 | Method | Endpoint | Description | 인증 |
