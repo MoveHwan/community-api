@@ -2,8 +2,9 @@ spring:
   application:
     name: community-api
 
-  profiles:
-    active: dev
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
   jpa:
     hibernate:
