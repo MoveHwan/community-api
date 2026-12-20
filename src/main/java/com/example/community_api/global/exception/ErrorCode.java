@@ -40,6 +40,12 @@ public enum ErrorCode {
             "서버 내부 오류가 발생했습니다."
     ),
 
+    USER_NOT_FOUND(
+            HttpStatus.NOT_FOUND,
+            "USER_NOT_FOUND",
+            "회원을 찾을 수 없습니다."
+    ),
+
     POST_NOT_FOUND(
             HttpStatus.NOT_FOUND,
     "POST_NOT_FOUND",

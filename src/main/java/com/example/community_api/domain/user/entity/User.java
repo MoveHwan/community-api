@@ -53,6 +53,8 @@ public class User extends BaseEntity {
         this.nickname = nickname;
     }
 
+    public void changeEmail(String email) { this.email = email; }
+
     public void changePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
